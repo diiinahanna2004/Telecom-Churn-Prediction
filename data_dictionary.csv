@@ -1,0 +1,15 @@
+Feature,Description,Type,Used in Model
+call_failure,Number of call failures,Numerical,Yes
+complains,Whether the customer complained,Binary,Yes
+subscription_length,Subscription duration in months,Numerical,Yes
+charge_amount,Customer charge level,Ordinal,Yes
+seconds_of_use,Total seconds of call usage,Numerical,Yes
+frequency_of_use,Number of calls,Numerical,Yes
+frequency_of_sms,Number of SMS messages,Numerical,Yes
+distinct_called_numbers,Number of distinct called numbers,Numerical,Yes
+age_group,Customer age category,Ordinal,Yes
+tariff_plan,Customer subscription plan,Nominal,Yes
+status,Active or inactive customer status,Binary,No
+age,Customer age representation,Ordinal,No
+customer_value,Calculated customer value,Numerical,No
+churn,Whether the customer leaves the company,Binary,Target
