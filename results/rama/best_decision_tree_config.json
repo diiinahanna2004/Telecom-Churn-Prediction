@@ -1,0 +1,18 @@
+{
+    "model": "Decision Tree",
+    "parameters": {
+        "class_weight": null,
+        "criterion": "entropy",
+        "max_depth": null,
+        "min_samples_leaf": 1,
+        "min_samples_split": 10
+    },
+    "random_state": 42,
+    "preprocessing": "Unscaled",
+    "configuration_id": 68,
+    "selection_metric": "val_f1_mean",
+    "validation_f1": 0.7903452020457982,
+    "validation_f1_std": 0.050655127434559834,
+    "training_f1": 0.9397432849965238,
+    "f1_gap": 0.14939808295072565
+}

@@ -1,0 +1,18 @@
+{
+    "model": "Logistic Regression",
+    "parameters": {
+        "C": 1,
+        "class_weight": null,
+        "penalty": "l1",
+        "solver": "liblinear"
+    },
+    "max_iter": 2000,
+    "random_state": 42,
+    "preprocessing": "Scaled",
+    "configuration_id": 15,
+    "selection_metric": "val_f1_mean",
+    "validation_f1": 0.6164719469666295,
+    "validation_f1_std": 0.012581914919543358,
+    "training_f1": 0.6142604076325403,
+    "f1_gap": -0.002211539334089241
+}
