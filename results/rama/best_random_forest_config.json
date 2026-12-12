@@ -1,0 +1,19 @@
+{
+    "model": "Random Forest",
+    "parameters": {
+        "class_weight": "balanced",
+        "max_depth": 12,
+        "max_features": "sqrt",
+        "min_samples_leaf": 1,
+        "min_samples_split": 2,
+        "n_estimators": 200
+    },
+    "random_state": 42,
+    "preprocessing": "Unscaled",
+    "configuration_id": 66,
+    "selection_metric": "val_f1_mean",
+    "validation_f1": 0.841062291757207,
+    "validation_f1_std": 0.024533070042041787,
+    "training_f1": 0.9611640648644114,
+    "f1_gap": 0.12010177310720438
+}

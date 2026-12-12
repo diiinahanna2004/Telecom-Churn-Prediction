@@ -232,7 +232,7 @@ def summarize_cv_results(
             )
 
             summary[f"{column}_std"] = (
-                fold_results[column].std()
+                fold_results[column].std(ddof=0)
             )
 
     summary["f1_gap"] = (

@@ -1,0 +1,11 @@
+feature,dtype,min,max,median,mode,unique_values,missing_values
+call_failure,int64,0,36,6.0,0,37,0
+complains,int64,0,1,0.0,0,2,0
+subscription_length,int64,3,47,35.0,36,45,0
+charge_amount,int64,0,10,0.0,0,11,0
+seconds_of_use,int64,0,16980,3057.5,0,1495,0
+frequency_of_use,int64,0,254,55.0,0,238,0
+frequency_of_sms,int64,0,522,22.0,0,382,0
+distinct_called_numbers,int64,0,97,22.0,0,92,0
+age_group,int64,1,5,3.0,3,5,0
+tariff_plan,int64,1,2,1.0,1,2,0
