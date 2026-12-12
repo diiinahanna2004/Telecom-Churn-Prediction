@@ -1,0 +1,6 @@
+model,fold,train_accuracy,train_precision,train_recall,train_f1,train_roc_auc,val_accuracy,val_precision,val_recall,val_f1,val_roc_auc
+Dummy Baseline,1,0.8497523390203633,0.0,0.0,0.0,0.5,0.8293216630196937,0.0,0.0,0.0,0.5
+Dummy Baseline,2,0.8498349834983498,0.0,0.0,0.0,0.5,0.8289473684210527,0.0,0.0,0.0,0.5
+Dummy Baseline,3,0.845054945054945,0.0,0.0,0.0,0.5,0.8480176211453745,0.0,0.0,0.0,0.5
+Dummy Baseline,4,0.8417582417582418,0.0,0.0,0.0,0.5,0.8612334801762115,0.0,0.0,0.0,0.5
+Dummy Baseline,5,0.841845140032949,0.0,0.0,0.0,0.5,0.8609271523178808,0.0,0.0,0.0,0.5
