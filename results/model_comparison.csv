@@ -1,0 +1,2 @@
+experiment_id,model,parameters,preprocessing,train_accuracy_mean,val_accuracy_mean,val_precision_mean,val_recall_mean,train_f1_mean,val_f1_mean,val_f1_std,val_roc_auc_mean,f1_gap
+e8cc6ab7b9f24e1b80c91f890e05bc2b,Dummy Baseline,"{""constant"": null, ""random_state"": 42, ""strategy"": ""most_frequent""}",Unscaled,0.8456491298729698,0.8456894570160426,0.0,0.0,0.0,0.0,0.0,0.5,0.0
