@@ -1,13 +1,15 @@
 
-import streamlit as st
-import pandas as pd
-import numpy as np
-import joblib
 import json
 from pathlib import Path
 
+import joblib
+import numpy as np
+import pandas as pd
+import streamlit as st
+
+
 # --------------------------------------------------
-# Page Configuration
+# Page configuration
 # --------------------------------------------------
 
 st.set_page_config(
@@ -16,18 +18,13 @@ st.set_page_config(
     layout="wide"
 )
 
-# --------------------------------------------------
-# Model Paths
-# --------------------------------------------------
-
 PROJECT_DIR = Path(__file__).resolve().parent.parent
-MODELS_DIR = PROJECT_DIR / "models"
+MODEL_PATH = PROJECT_DIR / "models" / "final_model.joblib"
+METADATA_PATH = PROJECT_DIR / "models" / "final_model_metadata.json"
 
-MODEL_PATH = MODELS_DIR / "demo_model.joblib"
-METADATA_PATH = MODELS_DIR / "demo_model_metadata.json"
 
 # --------------------------------------------------
-# Load Model and Metadata
+# Load model and metadata
 # --------------------------------------------------
 
 @st.cache_resource
@@ -37,127 +34,178 @@ def load_model():
 
 @st.cache_data
 def load_metadata():
-    with open(METADATA_PATH, "r") as f:
-        return json.load(f)
+    with open(METADATA_PATH, "r", encoding="utf-8") as file:
+        return json.load(file)
 
+
+st.title("Telecom Customer Churn Prediction")
+st.write(
+    "Enter customer information to estimate whether the customer "
+    "is at risk of leaving the telecom service."
+)
+
+if not MODEL_PATH.exists():
+    st.error(f"Final model not found: {MODEL_PATH}")
+    st.stop()
+
+if not METADATA_PATH.exists():
+    st.error(f"Model metadata not found: {METADATA_PATH}")
+    st.stop()
 
 try:
     model = load_model()
     metadata = load_metadata()
-
-except Exception as e:
-    st.error(f"Unable to load model artifacts: {e}")
+except Exception as error:
+    st.error(f"Could not load the final model: {error}")
     st.stop()
 
+
 # --------------------------------------------------
-# Application Header
+# Validate final model metadata
 # --------------------------------------------------
 
-st.title("📱 Telecom Churn Prediction")
+if metadata.get("model_status") != "final":
+    st.error("The loaded model is not marked as the final model.")
+    st.stop()
 
-st.markdown(
-    "Enter customer information to predict "
-    "customer churn using machine learning."
+if metadata.get("model_name") != "KNN":
+    st.error("Unexpected model. This application expects the final KNN model.")
+    st.stop()
+
+FEATURES = [
+    "call_failure",
+    "complains",
+    "subscription_length",
+    "charge_amount",
+    "seconds_of_use",
+    "frequency_of_use",
+    "frequency_of_sms",
+    "distinct_called_numbers",
+    "age_group",
+    "tariff_plan",
+]
+
+if metadata.get("features") != FEATURES:
+    st.error("The model feature list does not match the application inputs.")
+    st.stop()
+
+THRESHOLD = float(metadata["threshold"])
+POSITIVE_CLASS = metadata["positive_class"]
+SCORE_METHOD = metadata["score_method"]
+
+if not np.isfinite(THRESHOLD):
+    st.error("The model threshold is invalid.")
+    st.stop()
+
+if not hasattr(model, "classes_") or POSITIVE_CLASS not in model.classes_:
+    st.error("The positive class is not supported by the loaded model.")
+    st.stop()
+
+
+# --------------------------------------------------
+# Sidebar: model information
+# --------------------------------------------------
+
+st.sidebar.header("Model Information")
+
+st.sidebar.write("**Selected model:** K-Nearest Neighbors (KNN)")
+st.sidebar.write("**Model status:** Final")
+st.sidebar.write("**Preprocessing:** Scaled")
+st.sidebar.write(
+    f"**Training samples:** {metadata['training_samples']:,}"
+)
+st.sidebar.write(
+    f"**Decision threshold:** {THRESHOLD:.6f}"
+)
+st.sidebar.write(
+    f"**Number of neighbors:** "
+    f"{metadata['model_parameters']['n_neighbors']}"
+)
+st.sidebar.write(
+    f"**Distance metric:** "
+    f"{metadata['model_parameters']['metric']}"
 )
 
-if metadata["model_status"] == "demonstration":
-    st.warning(
-        "Demonstration model only. "
-        "Final model selection is not yet completed."
-    )
+st.sidebar.caption(
+    "The decision threshold was optimized using training cross-validation "
+    "predictions. The final holdout was not used for threshold selection."
+)
+
 
 # --------------------------------------------------
-# Sidebar
-# --------------------------------------------------
-
-with st.sidebar:
-
-    st.header("Model Information")
-
-    st.write("Model:", metadata["model_name"])
-    st.write("Status:", metadata["model_status"])
-    st.write("Preprocessing:", metadata["preprocessing"])
-    st.write("Training samples:", metadata["training_samples"])
-    st.write("Decision threshold:", metadata["threshold"])
-
-    st.divider()
-
-    st.info(
-        "The application uses the same preprocessing "
-        "pipeline as the trained classifier."
-    )
-
-# --------------------------------------------------
-# Customer Input Form
+# Customer input form
 # --------------------------------------------------
 
 st.header("Customer Information")
+
+st.caption(
+    "Enter the customer's actual feature values. The initial values are "
+    "examples and should be replaced with real customer information."
+)
 
 with st.form("customer_input_form"):
 
     col1, col2 = st.columns(2)
 
     with col1:
+        st.subheader("Usage Information")
 
         call_failure = st.number_input(
-            "Call Failure",
+            "Call Failures",
             min_value=0,
             max_value=36,
-            value=6,
-            step=1
-        )
-
-        complains = st.selectbox(
-            "Complains",
-            options=[0, 1],
-            format_func=lambda x: "No" if x == 0 else "Yes"
+            value=6
         )
 
         subscription_length = st.number_input(
             "Subscription Length",
             min_value=3,
             max_value=47,
-            value=35,
-            step=1
-        )
-
-        charge_amount = st.selectbox(
-            "Charge Amount Category",
-            options=list(range(11))
+            value=35
         )
 
         seconds_of_use = st.number_input(
             "Seconds of Use",
             min_value=0,
             max_value=16980,
-            value=3058,
-            step=1
+            value=3058
         )
-
-    with col2:
 
         frequency_of_use = st.number_input(
             "Frequency of Use",
             min_value=0,
             max_value=254,
-            value=55,
-            step=1
+            value=55
         )
 
         frequency_of_sms = st.number_input(
             "Frequency of SMS",
             min_value=0,
             max_value=522,
-            value=22,
-            step=1
+            value=22
+        )
+
+    with col2:
+        st.subheader("Customer Information")
+
+        complains = st.selectbox(
+            "Has Complaints?",
+            options=[0, 1],
+            format_func=lambda x: "Yes" if x == 1 else "No"
+        )
+
+        charge_amount = st.number_input(
+            "Charge Amount",
+            min_value=0,
+            max_value=10,
+            value=5
         )
 
         distinct_called_numbers = st.number_input(
             "Distinct Called Numbers",
             min_value=0,
             max_value=97,
-            value=22,
-            step=1
+            value=22
         )
 
         age_group = st.selectbox(
@@ -168,16 +216,18 @@ with st.form("customer_input_form"):
 
         tariff_plan = st.selectbox(
             "Tariff Plan",
-            options=[1, 2]
+            options=[1, 2],
+            format_func=lambda x: f"Plan {x}"
         )
 
     submitted = st.form_submit_button(
-        "Predict Churn",
-        width="stretch"
+        "Predict Customer Churn",
+        use_container_width=True
     )
 
+
 # --------------------------------------------------
-# Prepare Customer Data
+# Prediction
 # --------------------------------------------------
 
 if submitted:
@@ -192,120 +242,110 @@ if submitted:
         "frequency_of_sms": frequency_of_sms,
         "distinct_called_numbers": distinct_called_numbers,
         "age_group": age_group,
-        "tariff_plan": tariff_plan
+        "tariff_plan": tariff_plan,
     }
 
-    customer_df = pd.DataFrame([customer_data])
+    input_df = pd.DataFrame([customer_data], columns=FEATURES)
 
-    customer_df = customer_df[metadata["features"]]
-
-    st.subheader("Customer Input Summary")
-
-    st.dataframe(
-        customer_df,
-        width="stretch",
-        hide_index=True
-    )
-
-    # Generate churn score and classification
     try:
+        if SCORE_METHOD == "predict_proba":
 
-        threshold = float(metadata["threshold"])
-        positive_class = metadata["positive_class"]
-        score_method = metadata["score_method"]
+            scores = model.predict_proba(input_df)
 
-        classes = list(model.classes_)
+            if scores.ndim != 2 or scores.shape[0] != 1:
+                raise ValueError("Unexpected prediction score shape.")
 
-        if positive_class not in classes:
-            raise ValueError("Positive class not found.")
+            positive_index = list(model.classes_).index(POSITIVE_CLASS)
+            churn_score = float(scores[0, positive_index])
 
-        if score_method == "predict_proba":
+        elif SCORE_METHOD == "decision_function":
 
-            positive_index = classes.index(positive_class)
+            raw_score = model.decision_function(input_df)
 
-            churn_score = float(
-                model.predict_proba(customer_df)[0, positive_index]
-            )
+            if np.ndim(raw_score) != 1 or len(raw_score) != 1:
+                raise ValueError(
+                    "Unexpected decision function output shape."
+                )
 
-        elif score_method == "decision_function":
-
-            if len(classes) != 2:
-                raise ValueError("Binary classifier required.")
-
-            churn_score = float(
-                model.decision_function(customer_df)[0]
-            )
-
-            if positive_class != classes[1]:
-                churn_score = -churn_score
+            if list(model.classes_).index(POSITIVE_CLASS) == 0:
+                churn_score = -float(raw_score[0])
+            else:
+                churn_score = float(raw_score[0])
 
         else:
-            raise ValueError("Unsupported scoring method.")
+            raise ValueError(
+                f"Unsupported score method: {SCORE_METHOD}"
+            )
 
         if not np.isfinite(churn_score):
-            raise ValueError("Invalid model score.")
+            raise ValueError("The model returned an invalid score.")
 
-        if not np.isfinite(threshold):
-            raise ValueError("Invalid decision threshold.")
+        if SCORE_METHOD == "predict_proba" and not 0 <= churn_score <= 1:
+            raise ValueError("The model returned an invalid score range.")
 
-        prediction = int(churn_score >= threshold)
+        prediction = (
+            POSITIVE_CLASS
+            if churn_score >= THRESHOLD
+            else next(
+                cls for cls in model.classes_
+                if cls != POSITIVE_CLASS
+            )
+        )
+
+        is_churn = prediction == POSITIVE_CLASS
 
         st.divider()
-        st.subheader("Prediction Result")
+        st.header("Prediction Result")
 
         result_col1, result_col2 = st.columns(2)
 
         with result_col1:
             st.metric(
-                "Churn Model Score",
+                "Model Score",
                 f"{churn_score:.4f}"
             )
 
         with result_col2:
             st.metric(
                 "Decision Threshold",
-                f"{threshold:.4f}"
+                f"{THRESHOLD:.4f}"
             )
 
-        if prediction == 1:
+        st.progress(
+            min(max(churn_score, 0.0), 1.0)
+        )
 
+        if is_churn:
             st.error(
-                "Prediction: CHURN"
+                "Prediction: Customer is likely to churn."
             )
-
             st.write(
-                "The model classifies this customer "
-                "as likely to leave the telecom company."
+                "The customer's model score meets or exceeds "
+                "the decision threshold."
             )
-
         else:
-
             st.success(
-                "Prediction: NO CHURN"
+                "Prediction: Customer is unlikely to churn."
             )
-
             st.write(
-                "The model classifies this customer "
-                "as likely to remain with the company."
+                "The customer's model score is below "
+                "the decision threshold."
             )
 
-        if not metadata.get("probability_calibrated", False):
+        st.caption(
+            "Important: This KNN model score is not a calibrated "
+            "probability of churn. It is used with the optimized "
+            "decision threshold to classify the customer."
+        )
 
-            st.caption(
-                "The displayed model score is not a "
-                "calibrated probability of customer churn."
-            )
+        st.caption(
+            "This prediction is generated by the final trained model. "
+            "The model was not retrained or modified by this application."
+        )
 
-        if not metadata.get("threshold_optimized", False):
+    except Exception as error:
+        st.error(f"Prediction failed: {error}")
 
-            st.caption(
-                "The current decision threshold is "
-                "temporary and has not been optimized."
-            )
-
-    except Exception as e:
-
-        st.error(f"Prediction failed: {e}")
 
 # --------------------------------------------------
 # Footer
@@ -314,5 +354,5 @@ if submitted:
 st.divider()
 
 st.caption(
-    "Telecom Churn Prediction | Machine Learning Project"
+    "Telecom Customer Churn Prediction | Machine Learning Project"
 )
